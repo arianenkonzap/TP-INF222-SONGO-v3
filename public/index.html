@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Songo — Jeu Ekang</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ÉCRAN TITRE -->
+  <div id="screen-title" class="screen active">
+    <div class="title-content">
+      <div class="title-emblem">⬡</div>
+      <h1 class="game-title">SONGO</h1>
+      <p class="game-subtitle">Jeu de semailles Ekang · Cameroun</p>
+      <div class="title-divider"></div>
+      <p class="game-desc">
+        Jeu traditionnel des peuples Béti, Ewondo et Bulu.<br/>
+        2 camps · 7 cases · 5 graines · 70 graines au total.<br/>
+        Le premier à récolter <strong>40 graines</strong> remporte la partie.
+      </p>
+      <div class="mode-buttons">
+        <button class="btn-primary"   id="btn-vs-ai">Jouer contre l'IA</button>
+        <button class="btn-secondary" id="btn-vs-human">2 Joueurs (local)</button>
+        <button class="btn-online"    id="btn-vs-online">🌐 2 Joueurs (en ligne)</button>
+      </div>
+      <button class="btn-ghost" id="btn-rules-title">Lire les règles</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN RÈGLES -->
+  <div id="screen-rules" class="screen">
+    <div class="rules-panel">
+      <h2>Règles du Songo</h2>
+      <div class="rules-body">
+        <h3>Plateau</h3>
+        <p>7 cases par joueur, chacune contenant 5 graines au départ.</p>
+        <h3>Distribution</h3>
+        <p>Ramassez toutes les graines d'une case de votre camp. Déposez-les une à une : droite→gauche dans votre camp, puis gauche→droite chez l'adversaire. Si ≥ 14 graines : tour complet en sautant la case de départ.</p>
+        <h3>Récoltes</h3>
+        <p>La dernière graine tombe dans une case <em>adverse</em> (sauf case 1) contenant 1 à 3 graines → vous prenez 2 à 4 graines. La prise se propage aux cases précédentes consécutives (2–4 graines).</p>
+        <h3>Solidarité</h3>
+        <p>Si toutes les cases adverses sont vides, jouez un coup distribuant ≥ 7 graines chez lui. Si impossible, maximisez.</p>
+        <h3>Interdits</h3>
+        <ul>
+          <li>Interdit de semer 1 ou 2 graines chez l'adversaire via la case 7.</li>
+          <li>Interdit de vider complètement le camp adverse.</li>
+        </ul>
+        <h3>Fin de partie</h3>
+        <ul>
+          <li>Un joueur atteint 40 graines → victoire.</li>
+          <li>Moins de 10 graines sur le plateau → chacun récupère les graines de son camp.</li>
+          <li>Solidarité impossible → fin.</li>
+        </ul>
+      </div>
+      <button class="btn-primary" id="btn-back-rules">Retour</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN LOBBY EN LIGNE -->
+  <div id="screen-online" class="screen">
+    <div class="lobby-panel">
+      <button class="btn-icon lobby-back" id="btn-back-online">←</button>
+      <div class="title-emblem small">⬡</div>
+      <h2 class="lobby-title">Partie en ligne</h2>
+      <p class="lobby-desc">Les deux joueurs partagent un code de partie. L'état est synchronisé via AJAX sur le serveur local.</p>
+
+      <div class="lobby-tabs">
+        <button class="tab-btn active" id="tab-create">Créer</button>
+        <button class="tab-btn" id="tab-join">Rejoindre</button>
+      </div>
+
+      <!-- Créer une partie -->
+      <div id="panel-create" class="lobby-form">
+        <label class="form-label">Votre pseudo</label>
+        <input class="form-input" id="create-name" type="text" placeholder="Ex: Leclerc" maxlength="16"/>
+        <button class="btn-primary" id="btn-create-game">Créer la partie</button>
+        <div id="create-status" class="lobby-status hidden"></div>
+        <!-- Code à partager -->
+        <div id="create-code-box" class="code-box hidden">
+          <p>Partagez ce code avec votre adversaire :</p>
+          <div class="code-display" id="share-code"></div>
+          <button class="btn-copy" id="btn-copy-code">Copier</button>
+          <p class="waiting-msg" id="waiting-msg">⏳ En attente de l'adversaire…</p>
+        </div>
+      </div>
+
+      <!-- Rejoindre une partie -->
+      <div id="panel-join" class="lobby-form hidden">
+        <label class="form-label">Votre pseudo</label>
+        <input class="form-input" id="join-name" type="text" placeholder="Ex: Fouda" maxlength="16"/>
+        <label class="form-label">Code de partie</label>
+        <input class="form-input" id="join-code" type="text" placeholder="Ex : AB12CD" maxlength="6"/>
+        <button class="btn-primary" id="btn-join-game">Rejoindre</button>
+        <div id="join-status" class="lobby-status hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÉCRAN JEU -->
+  <div id="screen-game" class="screen">
+
+    <header class="game-header">
+      <button class="btn-icon" id="btn-menu">←</button>
+      <span class="game-header-title">SONGO</span>
+      <button class="btn-icon" id="btn-rules-game">?</button>
+    </header>
+
+    <!-- Badge mode en ligne -->
+    <div id="online-badge" class="online-badge hidden">
+      <span id="online-badge-text">🌐 En ligne</span>
+      <span id="online-ping" class="ping-dot"></span>
+    </div>
+
+    <!-- Scores -->
+    <div class="scores-bar">
+      <div class="score-card" id="score-north">
+        <span class="score-name" id="name-nord">NORD</span>
+        <span class="score-value" id="score-val-nord">0</span>
+      </div>
+      <div class="score-turn" id="turn-indicator">Tour de SUD</div>
+      <div class="score-card" id="score-south">
+        <span class="score-name" id="name-sud">SUD</span>
+        <span class="score-value" id="score-val-sud">0</span>
+      </div>
+    </div>
+
+    <!-- Plateau -->
+    <div class="board-wrapper">
+      <div class="board-row" id="row-nord"></div>
+      <div class="board-center-line">
+        <span>NORD</span>
+        <div class="center-line"></div>
+        <span>SUD</span>
+      </div>
+      <div class="board-row" id="row-sud"></div>
+    </div>
+
+    <div class="game-message" id="game-message">Cliquez sur une case pour jouer.</div>
+    <button class="btn-secondary btn-new" id="btn-new-game" style="display:none">Nouvelle partie</button>
+  </div>
+
+  <!-- OVERLAY fin de partie -->
+  <div id="overlay-end" class="overlay hidden">
+    <div class="overlay-box">
+      <div class="overlay-icon" id="end-icon">🏆</div>
+      <h2 id="end-title">Victoire !</h2>
+      <p id="end-desc"></p>
+      <div class="end-scores">
+        <div><span id="end-name-nord"></span> : <strong id="end-score-nord"></strong></div>
+        <div><span id="end-name-sud"></span> : <strong id="end-score-sud"></strong></div>
+      </div>
+      <button class="btn-primary" id="btn-play-again">Rejouer</button>
+      <button class="btn-ghost"   id="btn-go-menu">Menu</button>
+    </div>
+  </div>
+
+  <script src="songo.js"></script>
+</body>
+</html>
